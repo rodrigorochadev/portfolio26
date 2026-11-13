@@ -142,17 +142,15 @@ body {
 
 /* Liquid: a WebGL drop outline (renderers/liquid.ts). Until it's ready it's the plain dot above.
    Once ready, the shader does the show/hide, so the box stays put and only the label animates.
-   The label matches the outline, with a shadow in the shade color so both read on any image.
+   The outline and label are white blended with `difference`, so they invert whatever is under
+   them and read on any image, in either theme. Under `difference` black is a no-op, so the
+   shade band and the label's shadow vanish; they only show if the blend is turned off.
    Outline colors must be hex: the shader reads them. */
 .custom-cursor[data-variant="liquid"] {
   --cursor-dot: 64px;
   --cursor-outline: #ffffff;
   --cursor-outline-shade: #000000;
-}
-
-[data-theme="light"] .custom-cursor[data-variant="liquid"] {
-  --cursor-outline: #000000;
-  --cursor-outline-shade: #ffffff;
+  --cursor-blend: difference;
 }
 
 .custom-cursor[data-variant="liquid"][data-ready] {
@@ -160,6 +158,7 @@ body {
   opacity: 1;
   scale: 1;
   transition: none;
+  mix-blend-mode: var(--cursor-blend);
 }
 
 .custom-cursor[data-variant="liquid"][data-ready]::before {
