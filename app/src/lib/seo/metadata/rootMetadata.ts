@@ -50,5 +50,6 @@ export const rootViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: site.themeColor,
-  colorScheme: "dark",
+  // globals.css sets `color-scheme` per theme; this only covers the moment before it loads.
+  colorScheme: "dark light",
 };

@@ -36,11 +36,15 @@ export const useGrainient = (settings: GrainientSettings) => {
     mouseX: 0.5,
     mouseY: 0.5,
     mouseStrength: 0,
-    color2: null,
+    endColor: null,
+    blobColor: null,
+    startColor: null,
     hoverColor: null,
   });
 
-  const color2 = useMemo(() => hexToRgb(settings.color2), [settings.color2]);
+  const endColor = useMemo(() => hexToRgb(settings.endColor), [settings.endColor]);
+  const blobColor = useMemo(() => hexToRgb(settings.blobColor), [settings.blobColor]);
+  const startColor = useMemo(() => hexToRgb(settings.startColor), [settings.startColor]);
   const hoverColor = useMemo(() => hexToRgb(settings.hoverColor), [settings.hoverColor]);
 
   // Callback ref: the WebGL context lives exactly as long as the element
@@ -66,7 +70,9 @@ export const useGrainient = (settings: GrainientSettings) => {
   // (written above), so drop the eased ones; if the loop resumes, it starts from the targets.
   useEffect(() => {
     if (!renderer || animating) return;
-    frame.current.color2 = null;
+    frame.current.endColor = null;
+    frame.current.blobColor = null;
+    frame.current.startColor = null;
     frame.current.hoverColor = null;
     renderer.setFrame({ intro: 1, mouseStrength: 0 });
     renderer.render();
@@ -101,7 +107,9 @@ export const useGrainient = (settings: GrainientSettings) => {
     );
 
     // Ease color changes; the first frame starts at the target so the load never fades in a color
-    f.color2 = dampColor(f.color2, color2, dt);
+    f.endColor = dampColor(f.endColor, endColor, dt);
+    f.blobColor = dampColor(f.blobColor, blobColor, dt);
+    f.startColor = dampColor(f.startColor, startColor, dt);
     f.hoverColor = dampColor(f.hoverColor, hoverColor, dt);
 
     renderer.setFrame(f);

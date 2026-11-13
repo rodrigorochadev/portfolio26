@@ -17,6 +17,9 @@ uniform float uTime;
 uniform float uWobble;
 // Outline width, CSS px.
 uniform float uStroke;
+// The line and the soft band either side of it (`--cursor-outline` / `--cursor-outline-shade`).
+uniform vec3 uLineColor;
+uniform vec3 uShadeColor;
 out vec4 fragColor;
 
 float smin(float a, float b, float k) {
@@ -42,7 +45,7 @@ void main() {
   vec2 p = gl_FragCoord.xy / uDpr - vec2(uSize * 0.5);
   float d = field(p);
 
-  // Only the drop's edge: a white line, with a soft dark band either side so it reads on light images.
+  // Only the drop's edge: a line, with a soft contrasting band either side so it reads on any image.
   float edge = abs(d) - uStroke * 0.5;
   float aa = 0.75 / uDpr + 0.25;
   float line = 1.0 - smoothstep(-aa, aa, edge);
@@ -50,6 +53,6 @@ void main() {
   // Fade out as it shrinks, so a hidden drop doesn't leave a dot behind.
   float fade = smoothstep(0.0, 0.2, uScale);
   float alpha = (line + shade * (1.0 - line)) * fade;
-  // Premultiplied: white line, black shade.
-  fragColor = vec4(vec3(line * fade), alpha);
+  // Premultiplied.
+  fragColor = vec4((uLineColor * line + uShadeColor * shade * (1.0 - line)) * fade, alpha);
 }

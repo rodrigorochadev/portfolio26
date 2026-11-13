@@ -9,9 +9,9 @@ export const DEFAULT_SETTINGS: GrainientSettings = {
   rotationAmount: 500.0,
   noiseScale: 2.0,
 
-  color1: "#FF9FFC",
-  color2: "#5227FF",
-  color3: "#B497CF",
+  startColor: "#B497CF",
+  blobColor: "#5227FF",
+  endColor: "#FF9FFC",
   colorBalance: 0.0,
   blendAngle: 0.0,
   blendSoftness: 0.05,

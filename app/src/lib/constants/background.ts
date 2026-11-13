@@ -1,9 +1,9 @@
-import type { GrainientSettings } from "@/app/src/components/background/types";
+import type { BackgroundProps } from "@/app/src/components/background/types";
 
 export const BACKGROUND_PROPS = {
-  color1: "#000000",
-  color2: "#194e46",
-  color3: "#000000",
+  startColor: "#000000",
+  blobColor: "#194e46",
+  endColor: "#000000",
   timeSpeed: 1,
   colorBalance: -0.14,
   warpStrength: 3.55,
@@ -27,4 +27,19 @@ export const BACKGROUND_PROPS = {
   hoverRadius: 0.22,
   hoverIntensity: 0.45,
   hoverWarp: 0.18,
-} satisfies Partial<GrainientSettings>;
+  /**
+   * A quieter take for the light theme: a near-white base with a pale band, and flatter grading so
+   * the pale colors aren't pushed to white. Project pages swap in their own `background.light`.
+   */
+  light: {
+    startColor: "#ffffff",
+    blobColor: "#b6edb8",
+    endColor: "#ffffff",
+    hoverColor: "#a4eba6",
+    grainAmount: 0.04,
+    contrast: 1,
+    gamma: 1,
+    saturation: 1,
+    hoverIntensity: 0.1,
+  },
+} satisfies BackgroundProps;

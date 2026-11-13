@@ -2,6 +2,7 @@ import { Mesh, Program, Renderer, Triangle } from "ogl";
 import vertex from "./liquid.vert";
 import fragment from "./liquid.frag";
 import { clamp01, damp, easeOutCubic } from "@/app/src/utils/math";
+import { hexToRgb } from "@/app/src/utils/color";
 import type { CursorFrame, CursorRendererFactory } from "../cursorTypes";
 
 /** Trail length; must match POINTS in liquid.frag. */
@@ -55,7 +56,20 @@ export const createLiquidRenderer: CursorRendererFactory = (el, type) => {
     uTime: { value: 0 },
     uWobble: { value: 1 },
     uStroke: { value: STROKE },
+    uLineColor: { value: [1, 1, 1] },
+    uShadeColor: { value: [0, 0, 0] },
   };
+
+  // Colors come from CSS (hex), so a theme restyles the outline like the label; re-read them
+  // whenever `<html>` changes theme.
+  const readColors = () => {
+    const style = getComputedStyle(el);
+    uniforms.uLineColor.value = hexToRgb(style.getPropertyValue("--cursor-outline").trim());
+    uniforms.uShadeColor.value = hexToRgb(style.getPropertyValue("--cursor-outline-shade").trim());
+  };
+  readColors();
+  const themeObserver = new MutationObserver(readColors);
+  themeObserver.observe(document.documentElement, { attributeFilter: ["data-theme"] });
   const program = new Program(gl, { vertex, fragment, uniforms, transparent: true });
   const mesh = new Mesh(gl, { geometry: new Triangle(gl), program });
 
@@ -138,6 +152,7 @@ export const createLiquidRenderer: CursorRendererFactory = (el, type) => {
   return {
     frame,
     destroy: () => {
+      themeObserver.disconnect();
       canvas.remove();
       // Free the context now; browsers cap live WebGL contexts (Strict Mode / HMR remounts add up).
       gl.getExtension("WEBGL_lose_context")?.loseContext();

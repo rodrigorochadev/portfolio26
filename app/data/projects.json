@@ -23,7 +23,11 @@
       },
       "background": {
         "blob": "#3b1f6e",
-        "hover": "#b48cff"
+        "hover": "#b48cff",
+        "light": {
+          "blob": "#d4c8ee",
+          "hover": "#b48cff"
+        }
       },
       "blocks": [
         {
@@ -162,7 +166,11 @@
       },
       "background": {
         "blob": "#1d3a7a",
-        "hover": "#5b9dff"
+        "hover": "#5b9dff",
+        "light": {
+          "blob": "#c7d5f0",
+          "hover": "#5b9dff"
+        }
       },
       "blocks": [
         {
@@ -307,7 +315,11 @@
       },
       "background": {
         "blob": "#6b1d4f",
-        "hover": "#ff7ac8"
+        "hover": "#ff7ac8",
+        "light": {
+          "blob": "#ecc7dc",
+          "hover": "#ff7ac8"
+        }
       },
       "blocks": [
         {
@@ -428,7 +440,11 @@
       },
       "background": {
         "blob": "#5a3a0c",
-        "hover": "#f5b942"
+        "hover": "#f5b942",
+        "light": {
+          "blob": "#ecdbbb",
+          "hover": "#f5b942"
+        }
       },
       "blocks": [
         {
@@ -575,7 +591,11 @@
       },
       "background": {
         "blob": "#0d4f3c",
-        "hover": "#34d399"
+        "hover": "#34d399",
+        "light": {
+          "blob": "#bfe2d3",
+          "hover": "#34d399"
+        }
       },
       "blocks": [
         {
@@ -701,7 +721,11 @@
       },
       "background": {
         "blob": "#5b1f2e",
-        "hover": "#ff6b8a"
+        "hover": "#ff6b8a",
+        "light": {
+          "blob": "#edc6cd",
+          "hover": "#ff6b8a"
+        }
       },
       "blocks": [
         {

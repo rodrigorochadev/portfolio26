@@ -17,8 +17,10 @@ export type FrameState = {
   mouseY: number;
   /** Hover effect strength, 0 → 1. */
   mouseStrength: number;
-  /** Eased colors; they override the settings' color2 / hoverColor while easing toward them. */
-  color2: Rgb | null;
+  /** Eased colors; they override the settings' colors while easing toward them. */
+  endColor: Rgb | null;
+  blobColor: Rgb | null;
+  startColor: Rgb | null;
   hoverColor: Rgb | null;
 };
 
@@ -81,7 +83,9 @@ export const createGrainientRenderer = (container: HTMLElement) => {
     if (frame.mouseStrength !== undefined) {
       uniforms.uMouseStrength.value = frame.mouseStrength;
     }
-    if (frame.color2) uniforms.uColor2.value.set(frame.color2);
+    if (frame.endColor) uniforms.uEndColor.value.set(frame.endColor);
+    if (frame.blobColor) uniforms.uBlobColor.value.set(frame.blobColor);
+    if (frame.startColor) uniforms.uStartColor.value.set(frame.startColor);
     if (frame.hoverColor) uniforms.uHoverColor.value.set(frame.hoverColor);
   };
 

@@ -3,18 +3,22 @@ import { cn } from "@/app/src/utils";
 import { useGrainient } from "./hooks/useGrainient";
 import { resolveSettings } from "./settings";
 import { useBackgroundTheme } from "./backgroundTheme";
+import { useTheme } from "@/app/src/store/theme";
 import type { BackgroundProps } from "./types";
 
 /**
  * Full-screen animated grain gradient ("Grainient") rendered in WebGL behind
  * the page. Fades in once the first frame is ready and reacts to the pointer.
  */
-export default function Background({ className, ...props }: BackgroundProps) {
+export default function Background({ className, light, ...props }: BackgroundProps) {
   const theme = useBackgroundTheme((s) => s.theme);
+  const isLight = useTheme((s) => s.theme === "light");
+  const colors = theme && (isLight ? theme.light : theme);
   const { ref, ready } = useGrainient(
     resolveSettings({
       ...props,
-      ...(theme && { color2: theme.blob, hoverColor: theme.hover }),
+      ...(isLight && light),
+      ...(colors && { blobColor: colors.blob, hoverColor: colors.hover }),
     }),
   );
 

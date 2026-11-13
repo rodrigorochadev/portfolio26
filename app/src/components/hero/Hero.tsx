@@ -15,7 +15,9 @@ export default function Hero() {
     <div className="container h-[calc(100dvh-28px)] w-full flex flex-col justify-end md:flex-row md:items-end md:justify-between pb-3 gap-2">
       <div className="flex items-end justify-between">
         <div className="flex flex-col gap-4">
-          <div className="mix-blend-difference">
+          {/* Difference only works with white text (it inverts what's behind); black text in light
+              mode would just take the background's color, so it's plain there. */}
+          <div className="mix-blend-difference light:mix-blend-normal">
             <TitleAnimation
               label={data.title?.label ?? ""}
               fadeIn={descriptionRef}

@@ -20,9 +20,9 @@ uniform float uGamma;
 uniform float uSaturation;
 uniform vec2 uCenterOffset;
 uniform float uZoom;
-uniform vec3 uColor1;
-uniform vec3 uColor2;
-uniform vec3 uColor3;
+uniform vec3 uEndColor;
+uniform vec3 uBlobColor;
+uniform vec3 uStartColor;
 uniform vec2 uMouse;
 uniform float uMouseStrength;
 uniform float uHoverRadius;
@@ -62,9 +62,9 @@ void mainImage(out vec4 o, vec2 C){
   tuv.x+=sin(tuv.y*frequency+warpTime)/amplitude;
   tuv.y+=sin(tuv.x*(frequency*1.5)+warpTime)/(amplitude*0.5);
 
-  vec3 colLav=uColor1;
-  vec3 colOrg=uColor2;
-  vec3 colDark=uColor3;
+  vec3 endColor=uEndColor;
+  vec3 blobColor=uBlobColor;
+  vec3 startColor=uStartColor;
   float b=uColorBalance;
   float s=max(uBlendSoftness,0.0);
   mat2 blendRot=Rot(radians(uBlendAngle));
@@ -73,13 +73,13 @@ void mainImage(out vec4 o, vec2 C){
   float edge1=0.2-b+s;
   float v0=0.5-b+s;
   float v1=-0.3-b-s;
-  vec3 layer1=mix(colDark,colOrg,S(edge0,edge1,blendX));
-  vec3 layer2=mix(colOrg,colLav,S(edge0,edge1,blendX));
+  vec3 layer1=mix(startColor,blobColor,S(edge0,edge1,blendX));
+  vec3 layer2=mix(blobColor,endColor,S(edge0,edge1,blendX));
   float ha=S(edge0,edge1,blendX);
   float hv=S(v0,v1,tuv.y);
   vec3 col=mix(layer1,layer2,hv);
 
-  // How much of this pixel comes from color2 — the glow only lights that band
+  // How much of this pixel comes from blobColor — the glow only lights that band
   float w2=(1.0-hv)*ha+hv*(1.0-ha);
   col+=uHoverColor*hover*S(0.15,0.85,w2)*uHoverIntensity;
 

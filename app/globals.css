@@ -1,10 +1,16 @@
 @import "tailwindcss";
 
+/* Styles for light mode only, e.g. `light:hidden`. Markup that differs per theme uses this rather
+   than reading the theme in JS, so the server render always matches. */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
 :root {
   --background: #ffffff;
   --text: #000000;
-  --text-light: #545454;
+  /* Darker than plain white needs, so it still reads over the tinted background bands. */
+  --text-light: #4a4a4a;
   --accent: #194e46;
+  color-scheme: light;
 }
 
 [data-theme="dark"] {
@@ -12,6 +18,7 @@
   --text: #ffffff;
   --text-light: #e2e2e2;
   --accent: #194e46;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -135,13 +142,21 @@ body {
 
 /* Liquid: a WebGL drop outline (renderers/liquid.ts). Until it's ready it's the plain dot above.
    Once ready, the shader does the show/hide, so the box stays put and only the label animates.
-   White, with a shadow for light images, like the outline. */
+   The label matches the outline, with a shadow in the shade color so both read on any image.
+   Outline colors must be hex: the shader reads them. */
 .custom-cursor[data-variant="liquid"] {
   --cursor-dot: 64px;
+  --cursor-outline: #ffffff;
+  --cursor-outline-shade: #000000;
+}
+
+[data-theme="light"] .custom-cursor[data-variant="liquid"] {
+  --cursor-outline: #000000;
+  --cursor-outline-shade: #ffffff;
 }
 
 .custom-cursor[data-variant="liquid"][data-ready] {
-  --cursor-fg: #ffffff;
+  --cursor-fg: var(--cursor-outline);
   opacity: 1;
   scale: 1;
   transition: none;
@@ -154,7 +169,7 @@ body {
 .custom-cursor[data-variant="liquid"][data-ready]::after {
   opacity: 0;
   scale: 0.6;
-  text-shadow: 0 0 6px rgb(0 0 0 / 0.5);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--cursor-outline-shade) 50%, transparent);
   transition:
     opacity var(--cursor-leave-duration) var(--cursor-leave-easing),
     scale var(--cursor-leave-duration) var(--cursor-leave-easing);

@@ -33,9 +33,9 @@ export const createUniforms = () => ({
   uSaturation: { value: 0 },
   uCenterOffset: { value: new Float32Array(2) },
   uZoom: { value: 0 },
-  uColor1: { value: new Float32Array(3) },
-  uColor2: { value: new Float32Array(3) },
-  uColor3: { value: new Float32Array(3) },
+  uEndColor: { value: new Float32Array(3) },
+  uBlobColor: { value: new Float32Array(3) },
+  uStartColor: { value: new Float32Array(3) },
   uHoverColor: { value: new Float32Array(3) },
   uHoverRadius: { value: 0 },
   uHoverIntensity: { value: 0 },
@@ -64,9 +64,9 @@ export const applySettings = (u: Uniforms, s: GrainientSettings) => {
   u.uSaturation.value = s.saturation;
   u.uCenterOffset.value.set([s.centerX, s.centerY]);
   u.uZoom.value = s.zoom;
-  u.uColor1.value.set(hexToRgb(s.color1));
-  u.uColor2.value.set(hexToRgb(s.color2));
-  u.uColor3.value.set(hexToRgb(s.color3));
+  u.uEndColor.value.set(hexToRgb(s.endColor));
+  u.uBlobColor.value.set(hexToRgb(s.blobColor));
+  u.uStartColor.value.set(hexToRgb(s.startColor));
   u.uHoverColor.value.set(hexToRgb(s.hoverColor));
   u.uHoverRadius.value = s.hoverRadius;
   u.uHoverIntensity.value = s.hoverIntensity;

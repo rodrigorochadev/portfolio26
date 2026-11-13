@@ -9,9 +9,12 @@ export type GrainientSettings = {
   noiseScale: number;
 
   // Color blending
-  color1: string;
-  color2: string;
-  color3: string;
+  /** One side of the gradient, before the blob. */
+  startColor: string;
+  /** The main band through the middle; the only part the hover glow lights. */
+  blobColor: string;
+  /** The other side of the gradient, after the blob. */
+  endColor: string;
   colorBalance: number;
   blendAngle: number;
   blendSoftness: number;
@@ -31,7 +34,7 @@ export type GrainientSettings = {
   centerY: number;
   zoom: number;
 
-  // Pointer hover — only lights the color2 band
+  // Pointer hover — only lights the blobColor band
   hoverColor: string;
   /** Radius as a fraction of the viewport height. */
   hoverRadius: number;
@@ -45,4 +48,6 @@ export type GrainientSettings = {
 
 export type BackgroundProps = Partial<GrainientSettings> & {
   className?: string;
+  /** Settings layered on top while the light theme is active. */
+  light?: Partial<GrainientSettings>;
 };

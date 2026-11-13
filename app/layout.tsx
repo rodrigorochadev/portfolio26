@@ -9,6 +9,7 @@ import Layout from "./src/components/layout/Layout";
 
 import "./globals.css";
 import SmoothScroll from "./src/components/misc/smoothScroll/SmoothScroll";
+import { DEFAULT_THEME, THEME_SCRIPT } from "./src/lib/theme";
 
 const headingSans = localFont({
   variable: "--font-heading-sans",
@@ -27,10 +28,15 @@ export const metadata = rootMetadata;
 export default function RootLayout({ children }: PropsWithChildren) {
   return (
     <html
-      data-theme="dark"
+      data-theme={DEFAULT_THEME}
       lang="en"
       className={`${mainSans.variable} ${headingSans.variable} h-full antialiased`}
+      // THEME_SCRIPT may change `data-theme` before hydration; keep what it set.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <SmoothScroll />
         <Layout>{children}</Layout>
