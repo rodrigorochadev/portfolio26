@@ -1,6 +1,6 @@
 "use client";
 
-import { PropsWithChildren, useEffect, useRef } from "react";
+import { PropsWithChildren, useEffect, useEffectEvent, useRef } from "react";
 import { animate, inView, stagger } from "motion/react";
 import { cn } from "@/app/src/utils";
 
@@ -27,6 +27,13 @@ type StaggerRevealProps = PropsWithChildren<{
   enabled?: boolean;
   /** Holds the reveal (items stay hidden) until true, e.g. until a page transition has finished. */
   ready?: boolean;
+  /**
+   * Custom entry for a batch of items (in DOM order) in place of the fade and rise. Pair it with
+   * `hidden`, which must hide exactly what `reveal` animates in.
+   */
+  reveal?: (items: Element[]) => void;
+  /** Classes on the container that hide the items before their reveal; defaults to `HIDDEN`. */
+  hidden?: string;
 }>;
 
 /**
@@ -38,13 +45,23 @@ export default function StaggerReveal({
   className,
   enabled = true,
   ready = true,
+  reveal,
+  hidden = HIDDEN,
   children,
 }: StaggerRevealProps) {
   const ref = useRef<HTMLDivElement & HTMLUListElement>(null);
+  const revealBatch = useEffectEvent((batch: Element[]) => {
+    if (reveal) return reveal(batch);
+    animate(
+      batch,
+      { opacity: [0, 1], y: [ENTER.y, 0] },
+      { duration: ENTER.duration, ease: ENTER.ease, delay: stagger(ENTER.stagger) },
+    );
+  });
 
   useEffect(() => {
     const container = ref.current;
-    // With reduced motion `HIDDEN` never hides the items, so there's nothing to reveal.
+    // With reduced motion `hidden` never hides the items, so there's nothing to reveal.
     if (
       !container ||
       !enabled ||
@@ -61,11 +78,7 @@ export default function StaggerReveal({
     let frame = 0;
     const flush = () => {
       frame = 0;
-      animate(
-        batch.sort((a, b) => items.indexOf(a) - items.indexOf(b)),
-        { opacity: [0, 1], y: [ENTER.y, 0] },
-        { duration: ENTER.duration, ease: ENTER.ease, delay: stagger(ENTER.stagger) },
-      );
+      revealBatch(batch.sort((a, b) => items.indexOf(a) - items.indexOf(b)));
       batch = [];
     };
 
@@ -85,7 +98,7 @@ export default function StaggerReveal({
   }, [enabled, ready]);
 
   return (
-    <Tag ref={ref} className={cn(className, enabled && HIDDEN)}>
+    <Tag ref={ref} className={cn(className, enabled && hidden)}>
       {children}
     </Tag>
   );

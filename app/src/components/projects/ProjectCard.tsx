@@ -16,6 +16,7 @@ export default function ProjectCard({ project, priority }: ProjectCardProps) {
         aria-label={`View ${project.title}`}
         data-cursor="liquid"
         data-cursor-label="View"
+        data-reveal="image"
         className="relative block"
       >
         <ProjectImageTarget slug={project.slug} className="aspect-4/3">
@@ -31,10 +32,16 @@ export default function ProjectCard({ project, priority }: ProjectCardProps) {
       </ProjectLink>
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between text-xs uppercase">
-          <h3 className="font-bold">{project.title}</h3>
-          <span className="text-text-light">{project.year}</span>
+          <h3 data-reveal="text" className="font-bold">
+            {project.title}
+          </h3>
+          <span data-reveal="text" className="text-text-light">
+            {project.year}
+          </span>
         </div>
-        <p className="text-text-light max-w-lg">{project.description}</p>
+        <p data-reveal="text" className="text-text-light max-w-lg">
+          {project.description}
+        </p>
       </div>
     </article>
   );
