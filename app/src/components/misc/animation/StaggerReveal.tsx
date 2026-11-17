@@ -22,6 +22,7 @@ const HIDDEN = "[@media(prefers-reduced-motion:no-preference)_and_(scripting:ena
 
 type StaggerRevealProps = PropsWithChildren<{
   as?: "div" | "ul";
+  id?: string;
   className?: string;
   /** Off renders the items plainly, e.g. when the page fade already covers their entry. */
   enabled?: boolean;
@@ -42,6 +43,7 @@ type StaggerRevealProps = PropsWithChildren<{
  */
 export default function StaggerReveal({
   as: Tag = "div",
+  id,
   className,
   enabled = true,
   ready = true,
@@ -98,7 +100,7 @@ export default function StaggerReveal({
   }, [enabled, ready]);
 
   return (
-    <Tag ref={ref} className={cn(className, enabled && hidden)}>
+    <Tag ref={ref} id={id} className={cn(className, enabled && hidden)}>
       {children}
     </Tag>
   );

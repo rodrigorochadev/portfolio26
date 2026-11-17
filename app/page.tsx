@@ -17,7 +17,7 @@ export default function Home() {
       <PageFade>
         <main className="relative">
           <Hero />
-          <ProjectList projects={getFeaturedProjects()} title={data.title} seeAll />
+          <ProjectList projects={getFeaturedProjects()} title={data.title} seeAll horizontal />
           <AwardList />
         </main>
       </PageFade>

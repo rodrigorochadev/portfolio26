@@ -53,6 +53,17 @@ body {
   font-variation-settings: "wght" 100;
 }
 
+/* Page leave (PageFade): fade the whole page, except a [data-page-keep] part that plays its own exit.
+   Matches the largest pieces that don't contain the kept part (the page's children, or the siblings
+   along the way down to it), so nothing fades twice; with nothing kept, that's just the children.
+   !important beats inline opacity left by entry animations. (Two selectors, not one :is(): the CSS
+   build drops a rule with :has() inside :is().) */
+[data-page-leaving] > :not([data-page-keep]):not(:has([data-page-keep])),
+[data-page-leaving] :has([data-page-keep]) > :not([data-page-keep]):not(:has([data-page-keep])) {
+  opacity: 0 !important;
+  transition: opacity var(--page-leave) ease-in-out;
+}
+
 /* Project grid: hovering a card turns the other cards black & white. Only on devices that really hover,
    so a tap on touch screens doesn't leave the rest stuck in grayscale. */
 .project-card-image {

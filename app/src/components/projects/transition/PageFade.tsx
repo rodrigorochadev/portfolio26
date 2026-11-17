@@ -1,6 +1,6 @@
 "use client";
 
-import { PropsWithChildren, useEffect, useLayoutEffect, useState } from "react";
+import { CSSProperties, PropsWithChildren, useEffect, useLayoutEffect, useState } from "react";
 import { motion } from "motion/react";
 import {
   currentFlightId,
@@ -14,6 +14,10 @@ import { takeScrollRestore } from "./scrollMemory";
  * Fades a page's content around a transition (a project image flight or a plain page navigation):
  * out on the page it starts from, in on the page it lands on. Opacity only, so the landing spot
  * never moves while the image flies to it.
+ *
+ * The fade out is CSS (`[data-page-leaving]` in globals.css) so a part of the page can sit it out
+ * and play its own exit: anything marked `data-page-keep` (the project grid, when one of its cards
+ * is opened) stays, and the rest fades around it.
  */
 export default function PageFade({ children }: PropsWithChildren) {
   // The flight this page mounted during, i.e. it's that flight's destination. Any *later* flight
@@ -46,18 +50,16 @@ export default function PageFade({ children }: PropsWithChildren) {
 
   return (
     <motion.div
+      data-page-leaving={leaving || undefined}
+      style={{ "--page-leave": `${TIMING.leave}s` } as CSSProperties}
       initial={arriving ? { opacity: 0 } : false}
-      animate={{ opacity: leaving ? 0 : 1 }}
-      transition={
-        leaving
-          ? { duration: TIMING.leave, ease: "easeInOut" }
-          : {
-              duration: TIMING.enter,
-              // After a flight, time the fade to the image's landing; otherwise fade straight in.
-              delay: arrivingFlight !== null ? TIMING.enterDelay : 0,
-              ease: "easeOut",
-            }
-      }
+      animate={{ opacity: 1 }}
+      transition={{
+        duration: TIMING.enter,
+        // After a flight, time the fade to the image's landing; otherwise fade straight in.
+        delay: arrivingFlight !== null ? TIMING.enterDelay : 0,
+        ease: "easeOut",
+      }}
     >
       {children}
     </motion.div>

@@ -6,11 +6,20 @@ import ProjectImageTarget from "./transition/ProjectImageTarget";
 type ProjectCardProps = {
   project: Project;
   priority?: boolean;
+  /**
+   * Whether the card itself is the `#slug` target. Off when a parent places the anchor instead
+   * (a horizontal track, where the card's own position isn't where the page has to scroll to).
+   */
+  anchor?: boolean;
 };
 
-export default function ProjectCard({ project, priority }: ProjectCardProps) {
+export default function ProjectCard({ project, priority, anchor = true }: ProjectCardProps) {
   return (
-    <article id={project.slug} className="project-card flex flex-col gap-3 scroll-mt-16">
+    <article
+      id={anchor ? project.slug : undefined}
+      data-anchor={project.slug}
+      className="project-card flex flex-col gap-3 scroll-mt-16"
+    >
       <ProjectLink
         project={project}
         aria-label={`View ${project.title}`}
