@@ -7,9 +7,12 @@ import TitleAnimation, {
 } from "../misc/titleAnimation/TitleAnimation";
 
 import data from "@/app/data/hero.json";
+import { useIntroReady } from "@/app/src/store/intro";
 
 export default function Hero() {
   const descriptionRef = useRef<HTMLParagraphElement>(null);
+  // On the first load, rise in as the intro screen lifts.
+  const ready = useIntroReady();
 
   return (
     <div className="container h-[calc(100dvh-28px)] w-full flex flex-col justify-end md:flex-row md:items-end md:justify-between pb-3 gap-2">
@@ -21,6 +24,7 @@ export default function Hero() {
             <TitleAnimation
               label={data.title?.label ?? ""}
               fadeIn={descriptionRef}
+              ready={ready}
               className={cn(
                 "hero-title font-heading max-w-xl",
                 data.title?.settings.uppercase && "uppercase",

@@ -1,9 +1,11 @@
 "use client";
+import { useEffect } from "react";
 import { cn } from "@/app/src/utils";
 import { useGrainient } from "./hooks/useGrainient";
 import { resolveSettings } from "./settings";
 import { useBackgroundTheme } from "./backgroundTheme";
 import { useTheme } from "@/app/src/store/theme";
+import { useIntro } from "@/app/src/store/intro";
 import type { BackgroundProps } from "./types";
 
 /**
@@ -21,6 +23,11 @@ export default function Background({ className, light, ...props }: BackgroundPro
       ...(colors && { blobColor: colors.blob, hoverColor: colors.hover }),
     }),
   );
+
+  // The intro screen waits for this before lifting.
+  useEffect(() => {
+    if (ready) useIntro.getState().setBackgroundReady();
+  }, [ready]);
 
   return (
     <div

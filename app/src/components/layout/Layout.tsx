@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { BACKGROUND_PROPS } from "../../lib/constants/background";
 import ProjectTransitionOverlay from "../projects/transition/ProjectTransitionOverlay";
 import CustomCursor from "../cursor/CustomCursor";
+import IntroScreen from "../transition/intro/IntroScreen";
 
 const Background = dynamic(() => import("../background/Background"));
 
@@ -19,6 +20,7 @@ export default function Layout({ children }: PropsWithChildren) {
       <Footer />
       <ProjectTransitionOverlay />
       <CustomCursor />
+      <IntroScreen />
     </div>
   );
 }
