@@ -2,7 +2,7 @@
 
 import { MouseEvent } from "react";
 import { useRouter } from "next/navigation";
-import { TIMING, toRect, useProjectTransition } from "./projectTransition";
+import { clippedInset, TIMING, toRect, useProjectTransition } from "./projectTransition";
 import { rememberScroll, requestScrollRestore } from "./scrollMemory";
 
 /** Topmost image that has actually loaded (the hero over its placeholder, when it's ready). */
@@ -48,6 +48,7 @@ export function useStartProjectTransition(slug: string, href: string, { restoreS
       slug,
       src: image.currentSrc || image.src,
       from: toRect(box),
+      fromClip: clippedInset(source, box),
       radius: getComputedStyle(source).borderRadius,
       scale: image.getBoundingClientRect().width / box.width,
     });

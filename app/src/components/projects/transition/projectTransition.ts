@@ -2,6 +2,10 @@ import { create } from "zustand";
 import { useState } from "react";
 
 export type Rect = { top: number; left: number; width: number; height: number };
+/** How much is cut off each side of a rect, in px. */
+export type Inset = { top: number; right: number; bottom: number; left: number };
+
+export const NO_INSET: Inset = { top: 0, right: 0, bottom: 0, left: 0 };
 
 /** Timings in seconds. The destination page finishes fading in just before the image lands. */
 export const TIMING = {
@@ -35,19 +39,25 @@ type Flight = {
   /** The exact file the source image is showing, so the moving copy is already loaded. */
   src: string;
   from: Rect;
+  /** What the source's clipping ancestors cut off it, e.g. an image half out of the showcase window. */
+  fromClip: Inset;
   radius: string;
-  /** Source image's inner scale (hover zoom) at click time, eased back to 1 during the flight. */
+  /** Source image's inner scale (hover zoom) at click time, eased to `toScale` during the flight. */
   scale: number;
   /** Set once the destination image has mounted and been measured. */
   to: Rect | null;
+  /** Like `fromClip`, for the destination. */
+  toClip: Inset;
+  /** The destination image's inner scale (e.g. the showcase's settle zoom), landed on exactly. */
+  toScale: number;
   /** The copy has reached the destination, which can now show itself underneath it. */
   landed: boolean;
 };
 
 type ProjectTransitionState = {
   flight: Flight | null;
-  begin: (flight: Omit<Flight, "id" | "to" | "landed">) => void;
-  land: (slug: string, to: Rect) => void;
+  begin: (flight: Omit<Flight, "id" | "to" | "toClip" | "toScale" | "landed">) => void;
+  land: (slug: string, to: Rect, toClip: Inset, toScale: number) => void;
   arrive: () => void;
   finish: () => void;
   /** A plain page change (no image): the page fades out, then the next one fades in. */
@@ -68,12 +78,12 @@ export const useProjectTransition = create<ProjectTransitionState>(
     flight: null,
     begin: (flight) =>
       set({
-        flight: { ...flight, id: ++lastFlightId, to: null, landed: false },
+        flight: { ...flight, id: ++lastFlightId, to: null, toClip: NO_INSET, toScale: 1, landed: false },
       }),
-    land: (slug, to) => {
+    land: (slug, to, toClip, toScale) => {
       const { flight } = get();
       if (flight && flight.slug === slug && !flight.to)
-        set({ flight: { ...flight, to } });
+        set({ flight: { ...flight, to, toClip, toScale } });
     },
     arrive: () => {
       const { flight } = get();
@@ -104,6 +114,36 @@ export function currentNavigationId() {
 export function toRect({ top, left, width, height }: DOMRect): Rect {
   return { top, left, width, height };
 }
+
+/**
+ * How much of `element` (at `box`) its clipping ancestors cut off on each side, so the flying copy
+ * shows only what was visible, e.g. an image half slid out of the showcase window.
+ */
+export function clippedInset(element: HTMLElement, box: DOMRect): Inset {
+  let { top, right, bottom, left } = box;
+  for (let el = element.parentElement; el; el = el.parentElement) {
+    const { overflowX, overflowY } = getComputedStyle(el);
+    if (overflowX === "visible" && overflowY === "visible") continue;
+    const clip = el.getBoundingClientRect();
+    if (overflowX !== "visible") {
+      left = Math.max(left, clip.left);
+      right = Math.min(right, clip.right);
+    }
+    if (overflowY !== "visible") {
+      top = Math.max(top, clip.top);
+      bottom = Math.min(bottom, clip.bottom);
+    }
+  }
+  return {
+    top: Math.max(0, top - box.top),
+    right: Math.max(0, box.right - right),
+    bottom: Math.max(0, box.bottom - bottom),
+    left: Math.max(0, left - box.left),
+  };
+}
+
+export const toClipPath = ({ top, right, bottom, left }: Inset) =>
+  `inset(${top}px ${right}px ${bottom}px ${left}px)`;
 
 /**
  * False while the page is the destination of the flight it mounted during, until the image has

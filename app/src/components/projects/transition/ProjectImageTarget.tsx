@@ -2,7 +2,7 @@
 
 import { PropsWithChildren, useEffect, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
-import { currentFlightId, toRect, useProjectTransition } from "./projectTransition";
+import { clippedInset, currentFlightId, toRect, useProjectTransition } from "./projectTransition";
 
 type ProjectImageTargetProps = PropsWithChildren<{
   slug: string;
@@ -30,7 +30,13 @@ export default function ProjectImageTarget({ slug, className, children }: Projec
 
     // Wait a frame so Next's scroll (to top, or to the #hash) has been applied before measuring.
     const frame = requestAnimationFrame(() => {
-      if (ref.current) land(slug, toRect(ref.current.getBoundingClientRect()));
+      const el = ref.current;
+      if (!el) return;
+      const box = el.getBoundingClientRect();
+      // Its image may be scaled (the showcase's settle zoom); the copy lands at that scale.
+      const img = el.querySelector("img");
+      const scale = img && box.width ? img.getBoundingClientRect().width / box.width : 1;
+      land(slug, toRect(box), clippedInset(el, box), scale);
     });
     return () => cancelAnimationFrame(frame);
   }, [slug]);

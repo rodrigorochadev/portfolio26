@@ -1,5 +1,5 @@
 import Hero from "./src/components/hero/Hero";
-import ProjectList from "./src/components/projects/ProjectList";
+import ProjectShowcase from "./src/components/projects/ProjectShowcase";
 import { getFeaturedProjects } from "./src/lib/projects";
 import data from "@/app/data/projects.json";
 import AwardList from "./src/components/awards/AwardList";
@@ -17,7 +17,7 @@ export default function Home() {
       <PageFade>
         <main className="relative">
           <Hero />
-          <ProjectList projects={getFeaturedProjects()} title={data.title} seeAll horizontal />
+          <ProjectShowcase projects={getFeaturedProjects()} title={data.title} seeAll />
           <AwardList />
         </main>
       </PageFade>

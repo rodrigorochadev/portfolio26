@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { animate, motion, useMotionValue, useMotionValueEvent } from "motion/react";
-import { FLY_EASE, LIQUIFY, TIMING, useProjectTransition } from "./projectTransition";
+import { FLY_EASE, LIQUIFY, TIMING, toClipPath, useProjectTransition } from "./projectTransition";
 
 // If the destination never mounts (failed navigation, missing target), don't leave the copy stuck:
 // give up shortly after the route changed without a target, or after a long wait regardless.
@@ -111,6 +111,9 @@ export default function ProjectTransitionOverlay() {
   if (!flight) return null;
 
   const { from, to } = flight;
+  // Clipped like the source and destination are, e.g. by the showcase window; the clip eases with the box.
+  const fromClip = { clipPath: toClipPath(flight.fromClip) };
+  const toClip = { clipPath: toClipPath(flight.toClip) };
   const transition = { duration: to ? TIMING.fly : 0, ease: FLY_EASE };
 
   return (
@@ -143,8 +146,8 @@ export default function ProjectTransitionOverlay() {
         aria-hidden
         className="pointer-events-none fixed z-50 overflow-hidden"
         style={{ borderRadius: flight.radius }}
-        initial={from}
-        animate={to ?? from}
+        initial={{ ...from, ...fromClip }}
+        animate={to ? { ...to, ...toClip } : { ...from, ...fromClip }}
         transition={transition}
         onAnimationComplete={() => to && arrive()}
       >
@@ -156,7 +159,7 @@ export default function ProjectTransitionOverlay() {
             alt=""
             className="absolute inset-0 size-full max-w-none object-cover"
             initial={{ scale: flight.scale }}
-            animate={{ scale: to ? 1 : flight.scale }}
+            animate={{ scale: to ? flight.toScale : flight.scale }}
             transition={transition}
           />
         </div>
