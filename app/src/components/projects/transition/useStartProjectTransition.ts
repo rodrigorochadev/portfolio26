@@ -32,7 +32,9 @@ export function useStartProjectTransition(slug: string, href: string, { restoreS
     if (event.defaultPrevented || !isPlainClick(event)) return;
 
     const { flight, begin } = useProjectTransition.getState();
-    const source = document.querySelector<HTMLElement>(`[data-project-image="${slug}"]`);
+    // A section with its own copy of the image (e.g. the hover list's preview) flies that one
+    const scope = event.currentTarget.closest("[data-transition-scope]") ?? document;
+    const source = scope.querySelector<HTMLElement>(`[data-project-image="${CSS.escape(slug)}"]`);
     const image = source && visibleImage(source);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

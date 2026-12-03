@@ -1,5 +1,7 @@
 import Hero from "./src/components/hero/Hero";
-import ProjectShowcase from "./src/components/projects/ProjectShowcase";
+// Hidden while trying the list below; restore both lines to bring the showcase back.
+// import ProjectShowcase from "./src/components/projects/ProjectShowcase";
+import ProjectHoverList from "./src/components/projects/ProjectHoverList";
 import { getFeaturedProjects } from "./src/lib/projects";
 import data from "@/app/data/projects.json";
 import AwardList from "./src/components/awards/AwardList";
@@ -17,7 +19,8 @@ export default function Home() {
       <PageFade>
         <main className="relative">
           <Hero />
-          <ProjectShowcase projects={getFeaturedProjects()} title={data.title} seeAll />
+          {/* <ProjectShowcase projects={getFeaturedProjects()} title={data.title} seeAll /> */}
+          <ProjectHoverList projects={getFeaturedProjects()} title={data.title} seeAll />
           <AwardList />
         </main>
       </PageFade>

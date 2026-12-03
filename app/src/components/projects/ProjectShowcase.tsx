@@ -38,20 +38,29 @@ const ANCHOR_OFFSET = 64;
 
 /**
  * The frame is a 12-column grid (no gutters, as fractions of its width). The window the images pass
- * through spans columns 6–10, from the title line down to the bottom.
+ * through spans columns 5–12, out to the frame's right edge, from the title line down to the bottom.
  * Titles sit above it and light up while they're over it.
  */
-const WINDOW = "md:left-5/12 md:w-5/12";
+const WINDOW = "md:left-4/12 md:w-8/12";
 /** The active project's description, in the columns left of the window: 1–4. */
 const DESCRIPTION = "md:w-[calc(4/12*100%-2rem)]";
 const WINDOW_TOP = "md:top-[38%]";
 
 /**
- * Title spacing, in window widths: titles are wider than the window, so they sit further apart
- * than the images and move that much faster, each aligned to the window's left edge when its image
- * fills it.
+ * The active project's title, held at the window's left edge, rising out of its line as the next
+ * one rises in: up when scrolling forward, down when scrolling back.
  */
-const TITLE_SPACING = 2;
+const TITLE_SWAP = {
+  variants: {
+    enter: (direction: number) => ({ y: `${direction * 110}%` }),
+    center: { y: 0 },
+    exit: (direction: number) => ({ y: `${direction * -110}%` }),
+  },
+  initial: "enter",
+  animate: "center",
+  exit: "exit",
+  transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+} as const;
 
 /** The active project's text swapping in as the window changes project. */
 const SWAP = {
@@ -70,8 +79,8 @@ type ProjectShowcaseProps = {
 
 /**
  * Pins while the page scrolls past and slides the projects through a fixed window: each image
- * slides out to the left as the next one comes in from the right, the titles slide along above
- * it, lit while over the window and dim outside it. The transforms are written in the scroll
+ * slides out to the left as the next one comes in from the right, while the active project's title
+ * holds above it, lit over the window and dim outside it, and swaps as the project changes. The transforms are written in the scroll
  * event itself, so the image transition landing on a project sees it already in place.
  */
 export default function ProjectShowcase({ projects, title, seeAll = false }: ProjectShowcaseProps) {
@@ -80,7 +89,8 @@ export default function ProjectShowcase({ projects, title, seeAll = false }: Pro
   const windowRef = useRef<HTMLDivElement>(null);
   const titlesRef = useRef<HTMLDivElement>(null);
   const markerRefs = useRef<HTMLSpanElement[]>([]);
-  const [active, setActive] = useState(0);
+  // Which way the window last moved, so the titles swap in the scroll's direction
+  const [{ active, direction }, setActive] = useState({ active: 0, direction: 1 });
   const current = projects[active];
 
   // Scroll intensity -> extra weight on the titles, as on the hero
@@ -114,11 +124,7 @@ export default function ProjectShowcase({ projects, title, seeAll = false }: Pro
     if (!section || !frame || !win) return;
 
     const query = window.matchMedia(SHOWCASE);
-    // The title rows and the image strip, all moved together; each moves its spacing per project
-    const strips = Array.from(frame.querySelectorAll<HTMLElement>("[data-showcase-strip]"), (el) => ({
-      el,
-      spacing: Number(el.dataset.showcaseStrip) || 1,
-    }));
+    const strip = win.querySelector<HTMLElement>("[data-showcase-strip]");
     // Each project's image, zoomed by how far it is from its place
     const images = Array.from(win.querySelectorAll<HTMLElement>("[data-anchor]"), (item) =>
       item.querySelector("img"),
@@ -128,28 +134,29 @@ export default function ProjectShowcase({ projects, title, seeAll = false }: Pro
 
     const update = () => {
       if (!step) {
-        for (const { el } of strips) el.style.transform = "";
+        if (strip) strip.style.transform = "";
         for (const img of images) if (img) img.style.scale = "";
         return;
       }
       const range = step * (projects.length - 1);
       const scrolled = Math.min(Math.max(-section.getBoundingClientRect().top, 0), range);
       const progress = scrolled / step;
-      for (const { el, spacing } of strips) {
-        el.style.transform = `translate3d(${-progress * spacing * width}px, 0, 0)`;
-      }
+      if (strip) strip.style.transform = `translate3d(${-progress * width}px, 0, 0)`;
       images.forEach((img, i) => {
         // Smoothstep, so the zoom eases off gently as the image comes to rest
         const d = Math.min(Math.abs(progress - i), 1);
         if (img) img.style.scale = String(1 + SETTLE_ZOOM * d * d * (3 - 2 * d));
       });
-      setActive(Math.round(progress));
+      const next = Math.round(progress);
+      setActive((prev) =>
+        next === prev.active ? prev : { active: next, direction: next > prev.active ? 1 : -1 },
+      );
     };
 
     const measure = () => {
       const showcase = query.matches;
       step = showcase ? window.innerHeight * STEP : 0;
-      // Unrounded: the strips move a multiple of it, so a rounded width drifts further each project.
+      // Unrounded: the strip moves a multiple of it, so a rounded width drifts further each project.
       width = win.getBoundingClientRect().width;
       section.style.height = showcase
         ? `${frame.offsetHeight + step * (projects.length - 1)}px`
@@ -177,32 +184,30 @@ export default function ProjectShowcase({ projects, title, seeAll = false }: Pro
       query.removeEventListener("change", measure);
       window.removeEventListener("scroll", update);
       section.style.height = "";
-      for (const { el } of strips) el.style.transform = "";
+      if (strip) strip.style.transform = "";
       for (const img of images) if (img) img.style.scale = "";
     };
   }, [projects]);
 
   const titles = (
-    // Slots `TITLE_SPACING` windows wide, starting at the window's left edge
-    <div className="flex w-full">
-      {projects.map((project) => (
-        <p
-          key={project.slug}
-          style={{
-            width: `${TITLE_SPACING * 100}%`,
-            fontVariationSettings: `"wght" min(calc(${TITLE_WEIGHT.rest} + var(--scroll-wght, 0)), ${TITLE_WEIGHT.peak})`,
-          }}
-          // Clips the title to its line so it rises out of it when a project is opened. The line is the font's
-          // full glyph height (ascent 1.3em + descent 0.2em) so the clip never cuts them; the margins
-          // give the space back, keeping the `leading-none` box.
-          className="my-[-0.25em] flex-none overflow-hidden text-left font-heading text-[clamp(3rem,6vw,6rem)] leading-[1.5] whitespace-pre uppercase"
-        >
-          <span data-title-text className="inline-block">
-            {project.title}
-          </span>
-        </p>
-      ))}
-    </div>
+    // Clips the title to its line so it rises out of it on a swap or when a project is opened. The
+    // line is the font's full glyph height (ascent 1.3em + descent 0.2em) so the clip never cuts
+    // them; the margins give the space back, keeping the `leading-none` box.
+    <p
+      style={{
+        fontVariationSettings: `"wght" min(calc(${TITLE_WEIGHT.rest} + var(--scroll-wght, 0)), ${TITLE_WEIGHT.peak})`,
+      }}
+      className="my-[-0.25em] w-max overflow-hidden text-left font-heading text-[clamp(3rem,6vw,6rem)] leading-[1.5] whitespace-pre uppercase"
+    >
+      {/* The outgoing and incoming titles share one cell while they swap */}
+      <span data-title-text className="inline-grid">
+        <AnimatePresence initial={false} custom={direction}>
+          <motion.span key={current.slug} custom={direction} {...TITLE_SWAP} className="col-start-1 row-start-1">
+            {current.title}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+    </p>
   );
 
   return (
@@ -226,7 +231,7 @@ export default function ProjectShowcase({ projects, title, seeAll = false }: Pro
           <h2 className="text-xs font-bold uppercase md:absolute md:top-16 md:left-4">{title}</h2>
         )}
 
-        {/* Titles: a dim row across the frame, and a lit copy clipped to the window's column */}
+        {/* The title: dim across the frame, and a lit copy clipped to the window's column */}
         <motion.div
           ref={titlesRef}
           aria-hidden
@@ -234,16 +239,10 @@ export default function ProjectShowcase({ projects, title, seeAll = false }: Pro
           className="pointer-events-none absolute inset-0 hidden md:block"
         >
           <div className={`absolute bottom-[calc(62%+1.5rem)] ${WINDOW} text-text/15`}>
-            <div data-showcase-strip={TITLE_SPACING} className="will-change-transform">
-              {titles}
-            </div>
+            {titles}
           </div>
           <div className={`absolute inset-y-0 overflow-hidden ${WINDOW}`}>
-            <div className="absolute inset-x-0 bottom-[calc(62%+1.5rem)]">
-              <div data-showcase-strip={TITLE_SPACING} className="will-change-transform">
-                {titles}
-              </div>
-            </div>
+            <div className="absolute inset-x-0 bottom-[calc(62%+1.5rem)]">{titles}</div>
           </div>
         </motion.div>
 
@@ -288,7 +287,7 @@ export default function ProjectShowcase({ projects, title, seeAll = false }: Pro
                       fill
                       // The first ones are in view as soon as the section is; load them early.
                       loading={i < 2 ? "eager" : "lazy"}
-                      sizes="(min-width: 768px) 42vw, 100vw"
+                      sizes="(min-width: 768px) 67vw, 100vw"
                       className="object-cover"
                     />
                   </ProjectImageTarget>

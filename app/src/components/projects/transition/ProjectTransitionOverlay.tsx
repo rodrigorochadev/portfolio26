@@ -18,9 +18,9 @@ const LIQUIFY_DURATION = TIMING.leave + TIMING.fly * LIQUIFY.settle;
  * corners, `object-fit: cover`), so the crop and corners stay correct on every frame; there are no
  * snapshots to stretch or crossfade. Mounted once in the root layout.
  *
- * While it travels, the image inside "liquifies": an SVG displacement ripples it as it leaves the
- * card, peaking as the expansion starts and settling to exactly zero before it lands, so both
- * handoffs stay seamless. The box itself (size, rounded corners) never distorts.
+ * While it travels, it "liquifies": an SVG displacement ripples the image and the box's edges and
+ * corners with it as it leaves the card, peaking as the expansion starts and settling to exactly
+ * zero before it lands, so both handoffs stay seamless.
  */
 export default function ProjectTransitionOverlay() {
   const flight = useProjectTransition((s) => s.flight);
@@ -32,7 +32,6 @@ export default function ProjectTransitionOverlay() {
   const landed = flight?.landed ?? false;
 
   const filterId = `project-liquify-${useId().replace(/:/g, "")}`;
-  const boxRef = useRef<HTMLDivElement>(null);
   const liquidRef = useRef<HTMLDivElement>(null);
   const turbulenceRef = useRef<SVGFETurbulenceElement>(null);
   const displacementRef = useRef<SVGFEDisplacementMapElement>(null);
@@ -42,9 +41,8 @@ export default function ProjectTransitionOverlay() {
   // Drive the filter outside React. It's only attached while distorting: a filter at zero strength
   // still re-rasterizes the image, which would soften it against the crisp card / hero.
   useMotionValueEvent(elapsed, "change", (t) => {
-    const box = boxRef.current;
     const liquid = liquidRef.current;
-    if (!box || !liquid) return;
+    if (!liquid) return;
 
     // One smooth swell from the click to before landing: rises while the card waits, peaks early in
     // the expansion, eases out to exactly zero. No separate phases, so it never pauses.
@@ -53,7 +51,6 @@ export default function ProjectTransitionOverlay() {
 
     if (amount <= 0.001) {
       liquid.style.filter = "";
-      liquid.style.scale = "";
       return;
     }
 
@@ -65,14 +62,8 @@ export default function ProjectTransitionOverlay() {
       `${fx * (1 + flow * Math.sin(t * 3.1))} ${fy * (1 + flow * Math.cos(t * 2.3))}`,
     );
 
-    const displacement = amount * LIQUIFY.strength;
-    displacementRef.current?.setAttribute("scale", String(displacement));
-
-    // Pixels shift by up to half the displacement, so near the edges they'd be pulled from outside
-    // the image (transparent). Enlarge the image by exactly that much so the clipped box stays full.
-    const shortSide = Math.min(box.offsetWidth, box.offsetHeight) || 1;
+    displacementRef.current?.setAttribute("scale", String(amount * LIQUIFY.strength));
     liquid.style.filter = `url(#${filterId})`;
-    liquid.style.scale = String(1 + (displacement * 1.1) / shortSide);
   });
 
   useEffect(() => {
@@ -140,19 +131,19 @@ export default function ProjectTransitionOverlay() {
         </filter>
       </svg>
 
-      <motion.div
-        ref={boxRef}
-        key={flight.id}
-        aria-hidden
-        className="pointer-events-none fixed z-50 overflow-hidden"
-        style={{ borderRadius: flight.radius }}
-        initial={{ ...from, ...fromClip }}
-        animate={to ? { ...to, ...toClip } : { ...from, ...fromClip }}
-        transition={transition}
-        onAnimationComplete={() => to && arrive()}
-      >
-        {/* Only this layer liquifies; the box around it keeps its shape. */}
-        <div ref={liquidRef} className="absolute inset-0">
+      {/* Ripples the box as rendered, clip and rounded corners included (a filter on the box itself
+          would run before its own clip-path, which would cut the edges straight again). Covers the
+          viewport, so the box's fixed position means the same with the filter on or off. */}
+      <div ref={liquidRef} aria-hidden className="pointer-events-none fixed inset-0 z-50">
+        <motion.div
+          key={flight.id}
+          className="fixed overflow-hidden"
+          style={{ borderRadius: flight.radius }}
+          initial={{ ...from, ...fromClip }}
+          animate={to ? { ...to, ...toClip } : { ...from, ...fromClip }}
+          transition={transition}
+          onAnimationComplete={() => to && arrive()}
+        >
           {/* Plain img on purpose: it reuses the exact, already-loaded file the source was showing. */}
           <motion.img
             src={flight.src}
@@ -162,8 +153,8 @@ export default function ProjectTransitionOverlay() {
             animate={{ scale: to ? flight.toScale : flight.scale }}
             transition={transition}
           />
-        </div>
-      </motion.div>
+        </motion.div>
+      </div>
     </>
   );
 }

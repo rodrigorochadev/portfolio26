@@ -18,7 +18,15 @@ type ProjectLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
  * Link to a project that flies its card image to the project hero, and warms the browser cache with
  * the hero-sized image on intent (hover / focus / touch) so it's usually sharp by the time it lands.
  */
-export default function ProjectLink({ project, fromGrid = true, onClick, ...props }: ProjectLinkProps) {
+export default function ProjectLink({
+  project,
+  fromGrid = true,
+  onClick,
+  onPointerEnter,
+  onFocus,
+  onTouchStart,
+  ...props
+}: ProjectLinkProps) {
   const preloaded = useRef(false);
   const href = projectPath(project.slug);
   const startTransition = useStartProjectTransition(project.slug, href);
@@ -45,9 +53,18 @@ export default function ProjectLink({ project, fromGrid = true, onClick, ...prop
     <Link
       {...props}
       href={href}
-      onPointerEnter={preloadHero}
-      onFocus={preloadHero}
-      onTouchStart={preloadHero}
+      onPointerEnter={(event) => {
+        onPointerEnter?.(event);
+        preloadHero();
+      }}
+      onFocus={(event) => {
+        onFocus?.(event);
+        preloadHero();
+      }}
+      onTouchStart={(event) => {
+        onTouchStart?.(event);
+        preloadHero();
+      }}
       onClick={(event) => {
         onClick?.(event);
         if (event.defaultPrevented || !isPlainClick(event)) return;
