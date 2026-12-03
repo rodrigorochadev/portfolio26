@@ -26,9 +26,6 @@ const FOLLOW = 0.006;
 const ANCHOR = { x: 0.68, y: 0.5 } as const;
 const DRIFT = 0.08;
 
-/** The hovered title slides this far left, out of the image's way, as the image opens on the right. */
-const SHIFT = "-translate-x-[14vw]";
-
 /**
  * The ripple on the preview, in the same liquify as the flying image: a swell each time it shows a
  * new project, plus a wake from how fast it's moving, both easing back to a crisp, still image.
@@ -48,15 +45,15 @@ const RIPPLE = {
 /** The preview opening and closing. */
 const SHOW = { duration: 0.45, ease: [0.22, 1, 0.36, 1] } as const;
 
-/** One row: role, title and year. Equal outer columns keep the title centred however long the role is. */
-const ROW = "grid grid-cols-[1fr_auto_1fr] items-center gap-6 py-4";
+/** One row: title on the left, then role and year on the right. */
+const ROW = "grid grid-cols-[1fr_auto_auto] items-center gap-6 py-4";
 
 /**
  * The line fits the font's full height (ascent 1.3em + descent 0.2em); the caps have no descent,
  * so the margin trims it and they sit centred between the dividers.
  */
 const TITLE =
-  "-mb-[0.2em] text-center font-heading text-[clamp(2rem,6vw,6rem)] leading-[1.5] uppercase";
+  "-mb-[0.2em] text-left font-heading text-[clamp(1.5rem,4vw,4rem)] leading-[1.5] uppercase";
 
 /**
  * Row entry: its divider draws in from the left, the title rises up out of its line, then the role
@@ -133,8 +130,7 @@ type ProjectHoverListProps = {
 };
 
 /**
- * The projects as a list of large titles. Hovering one slides it left and opens its image on the
- * right, swaying a little toward the pointer and rippling like liquid: a swell as it switches
+ * The projects as a list of large titles. Hovering one opens its image on the right, swaying a little toward the pointer and rippling like liquid: a swell as it switches
  * project, a wake as it moves. Clicking flies that same image to the project, as from the showcase.
  */
 export default function ProjectHoverList({
@@ -364,22 +360,18 @@ export default function ProjectHoverList({
                   active && active !== project.slug ? "opacity-30" : ""
                 }`}
               >
-                <span
-                  data-reveal="meta"
-                  className="text-xs text-text-light uppercase max-md:invisible"
-                >
-                  {project.role}
-                </span>
                 {/* Clipped to its line, so the title rises up out of it on entry */}
-                <h3
-                  className={`${TITLE} overflow-hidden transition-[translate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    active === project.slug ? SHIFT : ""
-                  }`}
-                >
+                <h3 className={`${TITLE} overflow-hidden`}>
                   <span data-reveal="title" className="inline-block">
                     {project.title}
                   </span>
                 </h3>
+                <span
+                  data-reveal="meta"
+                  className="text-xs text-text-light uppercase max-md:hidden"
+                >
+                  {project.role}
+                </span>
                 <span
                   data-reveal="meta"
                   className="text-right text-xs text-text-light tabular-nums"
@@ -406,18 +398,15 @@ export default function ProjectHoverList({
         >
           {projects.map((project) => (
             <div key={project.slug} className={ROW}>
-              <span />
               <p
-                // Slides with its row's title, so the two stay exactly on top of each other
-                className={`${TITLE} overflow-hidden text-white mix-blend-difference light:mix-blend-normal transition-[opacity,translate] ease-[cubic-bezier(0.22,1,0.36,1)] [transition-duration:300ms,700ms] ${
-                  active === project.slug ? `opacity-100 ${SHIFT}` : "opacity-0"
+                className={`${TITLE} overflow-hidden text-white mix-blend-difference light:mix-blend-normal transition-opacity duration-300 ${
+                  active === project.slug ? "opacity-100" : "opacity-0"
                 }`}
               >
                 <span data-title-copy={project.slug} className="inline-block">
                   {project.title}
                 </span>
               </p>
-              <span />
             </div>
           ))}
         </div>
